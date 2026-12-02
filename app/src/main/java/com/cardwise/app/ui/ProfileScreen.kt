@@ -78,8 +78,13 @@ fun ProfileScreen(state: AppState) {
         }
         item {
             G {
+                OutlinedButton(onClick = { state.restartOnboarding() }, modifier = Modifier.fillMaxWidth()) { Text("Run the setup questions again") }
+            }
+        }
+        item {
+            G {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    OutlinedButton(onClick = { state.resetSpends() }) { Text("Reset to sample spends") }
+                    OutlinedButton(onClick = { state.resetSpends() }) { Text("Clear all spends") }
                 }
             }
         }

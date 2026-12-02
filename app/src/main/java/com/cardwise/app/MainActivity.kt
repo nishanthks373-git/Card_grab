@@ -29,6 +29,7 @@ import com.cardwise.app.data.CardData
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -78,7 +79,7 @@ fun CardWiseTheme(content: @Composable () -> Unit) {
         )
     }
     MaterialTheme(colorScheme = colors) {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() }
+        Surface(modifier = Modifier.fillMaxSize().statusBarsPadding(), color = MaterialTheme.colorScheme.background) { content() }
     }
 }
 
@@ -97,6 +98,11 @@ fun App(state: AppState) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     val detail = detailId?.let { CardData.byId[it] }
+
+    if (!state.onboarded) {
+        com.cardwise.app.ui.OnboardingScreen(state)
+        return
+    }
 
     if (detail != null) {
         BackHandler { detailId = null }

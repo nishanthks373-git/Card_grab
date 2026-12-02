@@ -1,4 +1,4 @@
-# CardWise India
+# CardWise
 
 Offline Android app (Kotlin + Jetpack Compose) that tells you which Indian credit card to use for a spend,
 ranks cards by value, fees and salary bracket, and measures how well your own wallet covers your spending.

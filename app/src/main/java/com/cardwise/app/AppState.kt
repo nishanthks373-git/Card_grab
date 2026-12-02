@@ -10,8 +10,22 @@ import com.cardwise.app.engine.Engine
 /** Holds the user's wallet, income and monthly spends, persisted in SharedPreferences. */
 class AppState(private val prefs: SharedPreferences) {
 
-    var ownedIds: Set<String> by mutableStateOf(prefs.getStringSet(KEY_OWNED, STARTER_WALLET)?.toSet() ?: STARTER_WALLET)
+    var ownedIds: Set<String> by mutableStateOf(prefs.getStringSet(KEY_OWNED, emptySet())?.toSet() ?: emptySet())
         private set
+
+    /** False until the first-run questions have been answered. */
+    var onboarded: Boolean by mutableStateOf(prefs.getBoolean(KEY_ONBOARDED, false))
+        private set
+
+    fun completeOnboarding() {
+        onboarded = true
+        prefs.edit().putBoolean(KEY_ONBOARDED, true).apply()
+    }
+
+    fun restartOnboarding() {
+        onboarded = false
+        prefs.edit().putBoolean(KEY_ONBOARDED, false).apply()
+    }
 
     var income: Int by mutableStateOf(prefs.getInt(KEY_INCOME, 0))
         private set
@@ -27,6 +41,11 @@ class AppState(private val prefs: SharedPreferences) {
     fun setCompare(slot: Int, id: String) {
         if (slot == 0) { compareA = id; prefs.edit().putString(KEY_CMP_A, id).apply() }
         else { compareB = id; prefs.edit().putString(KEY_CMP_B, id).apply() }
+    }
+
+    fun clearOwned() {
+        ownedIds = emptySet()
+        prefs.edit().putStringSet(KEY_OWNED, emptySet<String>()).apply()
     }
 
     fun toggleOwned(id: String) {
@@ -45,7 +64,7 @@ class AppState(private val prefs: SharedPreferences) {
     }
 
     fun resetSpends() {
-        spends = Engine.DEFAULT_SPENDS
+        spends = CLEAN_SPENDS
         saveSpends()
     }
 
@@ -55,8 +74,8 @@ class AppState(private val prefs: SharedPreferences) {
     }
 
     private fun loadSpends(): Map<Category, Double> {
-        val raw = prefs.getString(KEY_SPENDS, null) ?: return Engine.DEFAULT_SPENDS
-        val map = HashMap<Category, Double>(Engine.DEFAULT_SPENDS)
+        val raw = prefs.getString(KEY_SPENDS, null) ?: return CLEAN_SPENDS
+        val map = HashMap<Category, Double>(CLEAN_SPENDS)
         raw.split(";").forEach { part ->
             val kv = part.split("=")
             if (kv.size == 2) {
@@ -69,6 +88,8 @@ class AppState(private val prefs: SharedPreferences) {
     }
 
     companion object {
+        private val CLEAN_SPENDS: Map<Category, Double> = Category.values().associateWith { 0.0 }
+        private const val KEY_ONBOARDED = "onboarded"
         private const val KEY_OWNED = "owned"
         private const val KEY_INCOME = "income"
         private const val KEY_SPENDS = "spends"
@@ -76,19 +97,3 @@ class AppState(private val prefs: SharedPreferences) {
         private const val KEY_CMP_B = "cmpB"
     }
 }
-
-/** Wallet used on first launch only; the user can change it in My cards. */
-private val STARTER_WALLET: Set<String> = setOf(
-    "hsbc_live_plus",
-    "icici_coral",
-    "flipkart_axis",
-    "sbi_tata_star_titanium_sbi",
-    "hdfc_regalia_gold",
-    "indusind_tiger_indusind",
-    "scapia",
-    "amazon_icici",
-    "au_cheq_au",
-    "bank_bobcard_etihad_guest_premium",
-    "slice_slice_upi",
-    "jupiter_edge_plus_csb_bank_rupay_jupiter_edge"
-)
