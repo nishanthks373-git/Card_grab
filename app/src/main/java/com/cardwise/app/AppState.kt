@@ -34,7 +34,7 @@ class AppState(private val prefs: SharedPreferences) {
         prefs.edit().putStringSet(KEY_OWNED, ownedIds.toSet()).apply()
     }
 
-    fun setIncome(value: Int) {
+    fun updateIncome(value: Int) {
         income = value
         prefs.edit().putInt(KEY_INCOME, value).apply()
     }

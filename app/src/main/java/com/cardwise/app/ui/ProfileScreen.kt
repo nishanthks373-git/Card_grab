@@ -44,7 +44,7 @@ fun ProfileScreen(state: AppState) {
                     onValueChange = { v ->
                         val clean = v.filter { it.isDigit() }.take(8)
                         text = clean
-                        state.setIncome(clean.toIntOrNull() ?: 0)
+                        state.updateIncome(clean.toIntOrNull() ?: 0)
                     },
                     label = { Text("Monthly in-hand income (₹)") },
                     singleLine = true,
